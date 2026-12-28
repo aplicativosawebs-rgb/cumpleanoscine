@@ -1,12 +1,25 @@
 // ===== Configuración =====
+const INTERVALO_PRINCIPAL = 15000; // ms entre cada cambio de la foto principal
 const EXTENSIONES = /\.(jpe?g|png|gif|webp|avif)$/i;
-const INTERVALO_PRINCIPAL = 5000; // ms entre cada cambio de la foto principal
 
 /**
- * Pide el listado de una carpeta y devuelve las imágenes que contiene.
- * Requiere un servidor local (Live Server, python -m http.server, etc.).
+ * Devuelve la lista de imágenes de una carpeta.
+ * 1) Intenta leer lista.json (necesario en GitHub Pages).
+ * 2) Si no existe, pide el listado de la carpeta (funciona en local con servidor).
  */
 async function listarImagenes(carpeta) {
+  // 1) Intento con lista.json
+  try {
+    const respuesta = await fetch(carpeta + "lista.json", { cache: "no-store" });
+    if (respuesta.ok) {
+      const nombres = await respuesta.json();
+      return nombres.map(crearFoto(carpeta));
+    }
+  } catch (error) {
+    // Sigue con el plan B
+  }
+
+  // 2) Plan B: listado de la carpeta (Live Server, python -m http.server, etc.)
   try {
     const respuesta = await fetch(carpeta);
     if (!respuesta.ok) throw new Error("HTTP " + respuesta.status);
@@ -18,14 +31,19 @@ async function listarImagenes(carpeta) {
       .map(a => decodeURIComponent(a.getAttribute("href") || "").split("/").pop())
       .filter(nombre => EXTENSIONES.test(nombre));
 
-    return [...new Set(nombres)].map(nombre => ({
-      src: carpeta + nombre,
-      alt: nombre.replace(/\.[^.]+$/, "").replace(/[-_]/g, " ")
-    }));
+    return [...new Set(nombres)].map(crearFoto(carpeta));
   } catch (error) {
-    console.warn(`No se pudo leer la carpeta ${carpeta}. Usa un servidor local.`, error);
+    console.warn(`No se pudo leer ${carpeta}. Revisa que exista lista.json o usa un servidor local.`, error);
     return [];
   }
+}
+
+/** Convierte un nombre de archivo en un objeto de foto. */
+function crearFoto(carpeta) {
+  return nombre => ({
+    src: carpeta + encodeURIComponent(nombre),
+    alt: nombre.replace(/\.[^.]+$/, "").replace(/[-_]/g, " ")
+  });
 }
 
 /** Crea un fotograma (enlace + imagen). */
