@@ -1,5 +1,5 @@
 // ===== Configuración =====
-const INTERVALO_PRINCIPAL = 5000; // ms entre cada cambio de la foto principal
+const INTERVALO_PRINCIPAL = 15000; // ms entre cada cambio de la foto principal
 const EXTENSIONES = /\.(jpe?g|png|gif|webp|avif)$/i;
 
 /**
