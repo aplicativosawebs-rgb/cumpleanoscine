@@ -1,25 +1,48 @@
 // ===== Configuración =====
-const INTERVALO_PRINCIPAL = 15000; // ms entre cada cambio de la foto principal
+const INTERVALO_PRINCIPAL = 5000; // ms entre cada cambio de la foto principal
 const EXTENSIONES = /\.(jpe?g|png|gif|webp|avif)$/i;
 
 /**
- * Devuelve la lista de imágenes de una carpeta.
- * 1) Intenta leer lista.json (necesario en GitHub Pages).
- * 2) Si no existe, pide el listado de la carpeta (funciona en local con servidor).
+ * Detecta si la página está en GitHub Pages y devuelve el usuario y el repositorio.
+ * Ejemplo: aplicativosawebs-rgb.github.io/cumpleanoscine/ → { owner, repo }
  */
-async function listarImagenes(carpeta) {
-  // 1) Intento con lista.json
-  try {
-    const respuesta = await fetch(carpeta + "lista.json", { cache: "no-store" });
-    if (respuesta.ok) {
-      const nombres = await respuesta.json();
-      return nombres.map(crearFoto(carpeta));
+function datosRepositorio() {
+  const { hostname, pathname } = window.location;
+  if (!hostname.endsWith("github.io")) return null;
+
+  const owner = hostname.split(".")[0];
+  const segmentos = pathname.split("/").filter(Boolean);
+  // Si el repositorio se llama igual que el usuario (usuario.github.io), no hay segmento en la ruta
+  const repo = segmentos[0] || `${owner}.github.io`;
+
+  return { owner, repo };
+}
+
+/**
+ * Devuelve los nombres de los archivos de imagen de una carpeta.
+ * En GitHub Pages los pide a la API de GitHub; en local, al listado del servidor.
+ */
+async function listarNombres(carpeta) {
+  const ruta = carpeta.replace(/\/$/, "");
+
+  // 1) GitHub Pages: API de GitHub
+  const repo = datosRepositorio();
+  if (repo) {
+    try {
+      const url = `https://api.github.com/repos/${repo.owner}/${repo.repo}/contents/${ruta}`;
+      const respuesta = await fetch(url);
+      if (respuesta.ok) {
+        const items = await respuesta.json();
+        return items
+          .filter(item => item.type === "file" && EXTENSIONES.test(item.name))
+          .map(item => item.name);
+      }
+    } catch (error) {
+      // Sigue con el plan B
     }
-  } catch (error) {
-    // Sigue con el plan B
   }
 
-  // 2) Plan B: listado de la carpeta (Live Server, python -m http.server, etc.)
+  // 2) Local: listado de la carpeta (Live Server, python -m http.server, etc.)
   try {
     const respuesta = await fetch(carpeta);
     if (!respuesta.ok) throw new Error("HTTP " + respuesta.status);
@@ -31,19 +54,21 @@ async function listarImagenes(carpeta) {
       .map(a => decodeURIComponent(a.getAttribute("href") || "").split("/").pop())
       .filter(nombre => EXTENSIONES.test(nombre));
 
-    return [...new Set(nombres)].map(crearFoto(carpeta));
+    return [...new Set(nombres)];
   } catch (error) {
-    console.warn(`No se pudo leer ${carpeta}. Revisa que exista lista.json o usa un servidor local.`, error);
+    console.warn(`No se pudo leer la carpeta ${carpeta}.`, error);
     return [];
   }
 }
 
-/** Convierte un nombre de archivo en un objeto de foto. */
-function crearFoto(carpeta) {
-  return nombre => ({
+/** Devuelve las fotos de una carpeta con su ruta y su texto alternativo. */
+async function listarImagenes(carpeta) {
+  const nombres = await listarNombres(carpeta);
+
+  return nombres.map(nombre => ({
     src: carpeta + encodeURIComponent(nombre),
     alt: nombre.replace(/\.[^.]+$/, "").replace(/[-_]/g, " ")
-  });
+  }));
 }
 
 /** Crea un fotograma (enlace + imagen). */
