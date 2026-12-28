@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis 15 años</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <main class="escenario" id="escenario">
+
+    <!-- Tiras de película (se llenan desde script.js) -->
+    <div class="tira tira-izq" id="tira-izq"></div>
+    <div class="tira tira-der" id="tira-der"></div>
+
+    <!-- Foto principal con el nombre encima (la llena script.js desde img/principal/) -->
+    <a class="foto-principal" id="foto-principal" target="_blank" rel="noopener">
+
+      <!-- Nombre y línea decorativa, por encima del marco -->
+      <div class="cabecera-foto" aria-hidden="true">
+        <p class="nombre">Marta Liz Clara Jora</p>
+        <span class="linea"></span>
+      </div>
+
+      <img id="img-principal" alt="Foto principal">
+    </a>
+
+    <!-- Tarjeta de cristal: solo el título -->
+    <section class="tarjeta">
+      <h1 class="titulo">Mis <span class="num">15</span> años</h1>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

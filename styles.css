@@ -1,0 +1,324 @@
+/* =========================================================
+   ESTILOS: Mis 15 años
+   Paleta azul con acento dorado suave
+   ========================================================= */
+
+/* ===== Variables de color (cámbialas aquí para ajustar toda la página) ===== */
+:root {
+  --azul-fondo-oscuro: #0a1128;
+  --azul-fondo-medio: #0f1e45;
+  --azul-fondo-claro: #15306b;
+  --azul-fondo-brillo: #1f4a9a;
+  --tira: #060b1c;             /* negro azulado para las tiras */
+  --texto-principal: #eaf4ff;  /* nombre, título y textos destacados */
+  --acento: #f5d68a;           /* dorado suave: línea, punto y "15" */
+  --borde-tarjeta: rgba(160, 200, 255, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0d1630;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+/* ===== Escenario: ocupa toda la pantalla ===== */
+.escenario {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background:
+    radial-gradient(circle at 88% 100%, rgba(40, 110, 220, 0.25), transparent 55%),
+    linear-gradient(
+      135deg,
+      var(--azul-fondo-oscuro) 0%,
+      var(--azul-fondo-medio) 40%,
+      var(--azul-fondo-claro) 75%,
+      var(--azul-fondo-brillo) 100%
+    );
+}
+
+/* ===== Tiras de película ===== */
+.tira {
+  position: absolute;
+  top: -25%;
+  width: 12cqw;
+  height: 150%;
+  z-index: 1;
+  padding: 0 2.6cqw;
+  background: var(--tira);
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+/* Perforaciones de la cinta (izquierda y derecha) */
+.tira::before,
+.tira::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.2cqw;
+  background: repeating-linear-gradient(
+    to bottom,
+    #e4e4e4 0 1.6cqw,
+    transparent 1.6cqw 3.4cqw
+  );
+  opacity: 0.85;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.tira::before { left: 0.9cqw; }
+.tira::after  { right: 0.9cqw; }
+
+/* Posición y ángulo de cada tira */
+.tira-izq {
+  left: 4cqw;
+  transform: rotate(16deg);
+}
+
+.tira-der {
+  left: 87cqw;
+  transform: rotate(-10deg);
+}
+
+/* ===== Movimiento infinito de las tiras ===== */
+
+/* Pista que se desplaza: dos grupos idénticos para un loop sin cortes */
+.pista {
+  display: flex;
+  flex-direction: column;
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 2.6cqw;
+  padding-bottom: 2.6cqw;
+}
+
+/* Izquierda sube, derecha baja */
+.tira-izq .pista {
+  animation: subir 40s linear infinite;
+}
+
+.tira-der .pista {
+  animation: bajar 40s linear infinite;
+}
+
+@keyframes subir {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-50%); }
+}
+
+@keyframes bajar {
+  from { transform: translateY(-50%); }
+  to   { transform: translateY(0); }
+}
+
+/* ===== Fotogramas de las tiras (cada uno es un enlace) ===== */
+.tira a {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.05;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #222;
+  transition: transform 0.3s ease;
+}
+
+.tira a:hover {
+  transform: scale(1.08);
+}
+
+.tira img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ===== Foto principal: el marco toma la proporción de cada imagen ===== */
+.foto-principal {
+  --ratio: 1.7778; /* 16:9 por defecto; el JS lo cambia según la foto */
+  position: absolute;
+  left: 53%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(58cqw, calc(76cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  z-index: 2;
+  display: block;
+  /* Sin overflow hidden: así el nombre puede sobresalir por encima del marco */
+  border-radius: 2.2cqw;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(160, 200, 255, 0.15),
+    0 0 40px rgba(80, 150, 255, 0.25);
+  transition: width 0.6s ease, transform 0.4s ease;
+}
+
+.foto-principal:hover {
+  transform: translate(-50%, -50%) scale(1.015);
+}
+
+.foto-principal img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: inherit;
+  transition: opacity 0.6s ease;
+}
+
+/* Estado durante el fundido entre fotos */
+.foto-principal img.oculta {
+  opacity: 0;
+}
+
+/* ===== Cabecera con el nombre, encima de la foto ===== */
+.cabecera-foto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 1.4cqw); /* se coloca justo encima del marco */
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  pointer-events: none;        /* el nombre no bloquea el clic en la foto */
+}
+
+.nombre {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  font-size: 1.4cqw;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--texto-principal);
+  white-space: nowrap;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 0, 0, 0.45);
+}
+
+/* Línea decorativa dorada con punto final */
+.linea {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--acento) 80%, transparent);
+}
+
+.linea::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: -2.5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--acento);
+}
+
+/* ===== Tarjeta de cristal (solo el título) ===== */
+.tarjeta {
+  position: absolute;
+  left: 12%;
+  bottom: 2%;
+  width: 28cqw;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  padding: 1.2cqw 2.2cqw 1.4cqw;
+  border-radius: 1.6cqw;
+  border: 1px solid var(--borde-tarjeta);
+  background: linear-gradient(
+    135deg,
+    rgba(10, 17, 40, 0.8),
+    rgba(25, 60, 125, 0.72)
+  );
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Título "Mis 15 años" */
+.titulo {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 5cqw;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--texto-principal);
+  font-variant-numeric: oldstyle-nums;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 0, 0, 0.5);
+}
+
+/* El número "15" en el color de acento */
+.num {
+  font-weight: 600;
+  color: var(--acento);
+}
+
+/* ===== Móviles ===== */
+@media (max-width: 640px) {
+  .tira {
+    width: 16cqw;
+  }
+  .tira-izq { left: 1cqw; }
+  .tira-der { left: 84cqw; }
+
+  .foto-principal {
+    left: 50%;
+    top: 45%;
+    width: min(72cqw, calc(62cqh * var(--ratio)));
+  }
+
+  .cabecera-foto {
+    gap: 3cqw;
+  }
+
+  .nombre {
+    font-size: 3.6cqw;
+    letter-spacing: 0.18em;
+  }
+
+  .tarjeta {
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70cqw;
+    bottom: 5%;
+    padding: 2.4cqw 4cqw;
+    /* Menos blur en celulares para que la página vaya más fluida */
+    backdrop-filter: blur(12px) saturate(1.2);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  }
+
+  .titulo {
+    font-size: 10.5cqw;
+  }
+}
+
+/* ===== Accesibilidad: sin animaciones para quien las desactive en su sistema ===== */
+@media (prefers-reduced-motion: reduce) {
+  .tira .pista {
+    animation: none;
+  }
+  .foto-principal,
+  .foto-principal img,
+  .tira a {
+    transition: none;
+  }
+}
